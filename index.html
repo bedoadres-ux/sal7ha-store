@@ -1133,11 +1133,9 @@ const cashDrawer = totalIncome + totalCapitalIn - totalExp - totalSupplierPaid +
         document.getElementById('form-sale').addEventListener('submit', function(e) {
             e.preventDefault();
             const customer = document.getElementById('sale-customer').value.trim(); const phone = document.getElementById('sale-phone').value.trim(); const date = document.getElementById('sale-date').value;
-            const invoiceTotal = Number(document.getElementById('sale-maintenance').value) || 0;
+           	const invoiceTotal = Number(document.getElementById('sale-maintenance').value) || 0;
 			const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
-const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
-            const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
-            const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
+			const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
             const serviceType = document.getElementById('sale-service-type').value.trim(); const serviceProvided = document.getElementById('sale-service-provided').value.trim();
             const notes = document.getElementById('sale-notes').value.trim(); const location = document.getElementById('sale-location').value.trim(); const items = []; let stockError = false;
 
