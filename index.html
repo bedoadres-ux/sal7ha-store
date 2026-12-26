@@ -89,6 +89,7 @@
             <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn flex-1 min-w-[130px] py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100"><i data-lucide="boxes" class="w-4 h-4"></i><span>المشتريات والمخزن</span></button>
             <button onclick="switchTab('suppliers')" id="tab-btn-suppliers" class="tab-btn flex-1 min-w-[130px] py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100"><i data-lucide="users" class="w-4 h-4"></i><span>حسابات الموردين</span></button>
             <button onclick="switchTab('expenses')" id="tab-btn-expenses" class="tab-btn flex-1 min-w-[130px] py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100"><i data-lucide="wallet" class="w-4 h-4"></i><span>المصاريف ورأس المال</span></button>
+            <button onclick="switchTab('moto')" id="tab-btn-moto" class="tab-btn flex-1 min-w-[130px] py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100"><i data-lucide="bike" class="w-4 h-4"></i><span>حساب الموتوسيكل</span></button>
         </nav>
 
         <div id="tab-sales" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -114,10 +115,26 @@
                         </div>
                         <div id="sale-items-container" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
                     </div>
+
+                    <!-- ✅ انتقالات -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-800 mb-1">انتقالات (محصّلة من العميل)</label>
+                            <input type="number" id="sale-transport-fee" min="0" step="0.01" value="0" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-sm font-mono">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-800">
+                                <input type="checkbox" id="sale-transport-paid" class="w-5 h-5 rounded border-amber-300">
+                                <span>تم صرف الانتقالات فعلاً (مواصلات / بنزين)</span>
+                            </label>
+                        </div>
+                    </div>
+
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label><input type="text" id="sale-notes" placeholder="ملاحظات الصيانة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">العنوان</label><input type="text" id="sale-location" placeholder="عنوان العميل" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></div>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1">
                         <div class="flex justify-between"><span class="text-slate-500">تكلفة القطع:</span><span class="font-bold text-slate-800 font-mono" id="prev-sale-parts">0 ج.م</span></div>
+                        <div class="flex justify-between"><span class="text-amber-700 font-semibold">انتقالات:</span><span class="font-bold text-amber-700 font-mono" id="prev-sale-transport">0 ج.م</span></div>
                         <div class="flex justify-between"><span class="text-indigo-600 font-semibold">إجمالي الفاتورة:</span><span class="font-bold text-indigo-600 font-mono" id="prev-sale-maint">0 ج.م</span></div>
                         <div class="flex justify-between text-emerald-700"><span class="font-bold">صافي الربح:</span><span class="font-extrabold font-mono" id="prev-sale-profit">0 ج.م</span></div>
                         <div class="hidden"><span id="prev-sale-total"></span></div>
@@ -273,6 +290,52 @@
                 </div>
             </div>
         </div>
+
+        <!-- ✅ حساب الموتوسيكل -->
+        <div id="tab-moto" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center">
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 block mb-1">إجمالي الإيرادات</span>
+                    <div class="text-sm sm:text-lg font-extrabold text-emerald-600 font-mono" id="moto-total-income">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center">
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 block mb-1">إجمالي المصروفات</span>
+                    <div class="text-sm sm:text-lg font-extrabold text-rose-600 font-mono" id="moto-total-expenses">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center">
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 block mb-1">الرصيد المتاح</span>
+                    <div class="text-sm sm:text-lg font-extrabold text-blue-600 font-mono" id="moto-balance">0</div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 h-fit">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-b pb-3"><i data-lucide="plus-circle" class="w-5 h-5 text-amber-600"></i>إضافة حركة</h2>
+                    <form id="form-moto" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">النوع *</label>
+                            <select id="moto-type" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50">
+                                <option value="إيداع">إيداع (تخصيص من الربح)</option>
+                                <option value="مصروف">مصروف (بنزين / زيت / صيانة / جراج)</option>
+                            </select>
+                        </div>
+                        <div><label class="block text-sm font-semibold text-slate-700 mb-1">البيان *</label><input type="text" id="moto-title" placeholder="مثال: بنزين" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+                        <div><label class="block text-sm font-semibold text-slate-700 mb-1">المبلغ *</label><input type="number" id="moto-amount" min="0.01" step="0.01" placeholder="0.00" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono"></div>
+                        <div><label class="block text-sm font-semibold text-slate-700 mb-1">التاريخ *</label><input type="date" id="moto-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+                        <div><label class="block text-sm font-semibold text-slate-700 mb-1">ملاحظات</label><input type="text" id="moto-notes" placeholder="ملاحظات" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2"><i data-lucide="save" class="w-5 h-5"></i><span>حفظ الحركة</span></button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-b pb-3"><i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i>كشف حساب الموتوسيكل</h2>
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-right border-collapse responsive-table">
+                            <thead><tr class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200"><th class="py-3 px-3 font-bold">التاريخ</th><th class="py-3 px-3 font-bold">البيان</th><th class="py-3 px-3 font-bold">النوع</th><th class="py-3 px-3 font-bold">المبلغ</th><th class="py-3 px-3 font-bold">الرصيد</th><th class="py-3 px-3 font-bold text-center">إجراء</th></tr></thead>
+                            <tbody id="table-moto-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <div id="customer-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
@@ -309,6 +372,7 @@
                     <div><div class="text-xs font-bold text-slate-500 mb-1">نوع الخدمة</div><div id="prn-service-type" class="font-bold"></div></div>
                     <div><div class="text-xs font-bold text-slate-500 mb-1">قطع الغيار</div><div id="prn-parts-list" class="font-bold"></div></div>
                     <div><div class="text-xs font-bold text-slate-500 mb-1">الخدمة المقدمة</div><div id="prn-service-provided" class="font-bold"></div></div>
+                    <div id="prn-transport-container" class="hidden"><div class="text-xs font-bold text-slate-500 mb-1">انتقالات</div><div id="prn-transport" class="font-bold"></div></div>
                 </div>
                 <div class="border-y py-4 text-center space-y-2"><div class="text-sm font-bold">إجمالي الفاتورة</div><div id="prn-grand-total" class="text-2xl font-extrabold font-mono text-slate-900"></div><p class="text-[11px] text-slate-500">شامل قطع الغيار والتركيب والاختبار</p></div>
                 <div id="prn-notes-container" class="text-[11px] text-slate-500 pt-2 border-t">ملاحظات: <span id="prn-notes"></span></div>
@@ -423,7 +487,7 @@
         const DEFAULT_CLOUD_URL = '';
         const CUSTOM_LOGO_KEY = 'saljha_custom_logo_v1';
 
-        let appData = { parts: [], sales: [], expenses: [], supplierPayments: [], services: [], capitalInjections: [], customers: [] };
+        let appData = { parts: [], sales: [], expenses: [], supplierPayments: [], services: [], capitalInjections: [], customers: [], motoAccount: [] };
         let cloudSaveQueue = Promise.resolve();
         let confirmCallback = null;
         let selectedCustomerDetail = null;
@@ -439,6 +503,7 @@
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm'); btn.classList.add('text-slate-600', 'hover:bg-slate-100'); });
             const activeBtn = document.getElementById(`tab-btn-${tabName}`); activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100'); activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            if (tabName === 'moto') renderMotoAccount();
         }
 
         function showToast(message, type = 'success') {
@@ -492,8 +557,13 @@
                 if (type === 'stock') { const key = row.querySelector('.sale-row-part')?.value; const group = getStockGroups().find(g => g.key === key); if (group) { const itemCost=estimateFifoCost(group,qty); partsCost += itemCost; const costEl = row.querySelector('.sale-row-cost'); if (costEl) costEl.textContent = formatMoney(qty ? itemCost/qty : 0); } }
                 else if (type === 'custom') { partsCost += qty * (Number(row.querySelector('.sale-row-cost-custom')?.value) || 0); }
             });
-            const amountDue = Number(document.getElementById('sale-maintenance').value) || 0; const netProfit = amountDue - partsCost;
-            document.getElementById('prev-sale-parts').textContent = formatMoney(partsCost); document.getElementById('prev-sale-maint').textContent = formatMoney(amountDue); document.getElementById('prev-sale-profit').textContent = formatMoney(netProfit);
+            const amountDue = Number(document.getElementById('sale-maintenance').value) || 0;
+            const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
+            const netProfit = amountDue - partsCost;
+            document.getElementById('prev-sale-parts').textContent = formatMoney(partsCost);
+            const prevTransport = document.getElementById('prev-sale-transport'); if (prevTransport) prevTransport.textContent = formatMoney(transportFee);
+            document.getElementById('prev-sale-maint').textContent = formatMoney(amountDue);
+            document.getElementById('prev-sale-profit').textContent = formatMoney(netProfit);
         }
 
         function resizeImageFile(file) {
@@ -548,8 +618,8 @@
                     if ((!cloudArr || cloudArr.length === 0) && localArr.length > 0) return localArr;
                     return cloudArr || localArr;
                 };
-                const cloudHasData = ['parts','sales','expenses','supplierPayments','services','capitalInjections','customers'].some(k => Array.isArray(cloud[k]) && cloud[k].length);
-                const localHasData = ['parts','sales','expenses','supplierPayments','services','capitalInjections','customers'].some(k => Array.isArray(localSnapshot[k]) && localSnapshot[k].length);
+                const cloudHasData = ['parts','sales','expenses','supplierPayments','services','capitalInjections','customers','motoAccount'].some(k => Array.isArray(cloud[k]) && cloud[k].length);
+                const localHasData = ['parts','sales','expenses','supplierPayments','services','capitalInjections','customers','motoAccount'].some(k => Array.isArray(localSnapshot[k]) && localSnapshot[k].length);
                 if (!cloudHasData && localHasData) { await pushToCloud(); }
                 else {
                     const localSalesById = new Map((localSnapshot.sales || []).map(x => [String(x.id), x]));
@@ -559,19 +629,23 @@
                     appData.services = safeArray('services');
                     appData.capitalInjections = safeArray('capitalInjections');
                     appData.customers = safeArray('customers');
+                    appData.motoAccount = safeArray('motoAccount');
                     const cloudSales = Array.isArray(cloud.sales) ? cloud.sales : [];
                     if (cloudSales.length === 0 && (localSnapshot.sales || []).length > 0) { appData.sales = localSnapshot.sales; }
                     else {
                         appData.sales = cloudSales.map(sale => {
                             const local = localSalesById.get(String(sale.id)) || {};
+                            const tp = (sale.transportPaid === true || sale.transportPaid === 'TRUE' || sale.transportPaid === 'true' || sale.transportPaid === 'نعم') ? true : (sale.transportPaid === false || sale.transportPaid === 'FALSE' || sale.transportPaid === 'false' ? false : !!local.transportPaid);
                             return { ...sale, invoiceId: local.invoiceId || sale.invoiceId || ('LEGACY-' + sale.id), maintenanceFee: Number(sale.maintenanceFee) || Number(local.maintenanceFee) || 0, location: sale.location || local.location || '',
                                 invoiceTotal: (sale.invoiceTotal !== null && sale.invoiceTotal !== undefined && sale.invoiceTotal !== '') ? Number(sale.invoiceTotal) : ((local.invoiceTotal !== undefined && local.invoiceTotal !== null) ? Number(local.invoiceTotal) : undefined),
-                                serviceType: sale.serviceType || local.serviceType || '', serviceProvided: sale.serviceProvided || local.serviceProvided || ''
+                                serviceType: sale.serviceType || local.serviceType || '', serviceProvided: sale.serviceProvided || local.serviceProvided || '',
+                                transportFee: Number(sale.transportFee) || Number(local.transportFee) || 0,
+                                transportPaid: tp
                             };
                         });
                     }
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-                    if (localSalesById.size || (localSnapshot.expenses||[]).length || (localSnapshot.capitalInjections||[]).length || (localSnapshot.customers||[]).length) { await pushToCloud(); }
+                    if (localSalesById.size || (localSnapshot.expenses||[]).length || (localSnapshot.capitalInjections||[]).length || (localSnapshot.customers||[]).length || (localSnapshot.motoAccount||[]).length) { await pushToCloud(); }
                 }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); renderAll(); if (showNotification) showToast('تمت المزامنة وتحديث البيانات بنجاح!', 'success');
             } catch (error) {
@@ -588,11 +662,12 @@
         function disconnectCloud() { localStorage.removeItem(CLOUD_URL_KEY); document.getElementById('cloud-url-input').value = ''; updateCloudStatusUI(); closeCloudModal(); showToast('تم فصل الربط السحابي', 'info'); }
 
         function renderDashboard() {
-            let totalPartsRev = 0, totalCapitalRec = 0, totalPartsProfit = 0, totalMaint = 0;
+            let totalPartsRev = 0, totalCapitalRec = 0, totalPartsProfit = 0, totalMaint = 0, totalTransport = 0;
             appData.sales.forEach(s => {
                 const rev = (s.invoiceTotal !== undefined && s.invoiceTotal !== null && s.invoiceTotal !== '') ? (Number(s.invoiceTotal)||0) : (Number(s.qty)||0)*(Number(s.salePrice)||0);
                 const cost = (Number(s.qty) || 0) * (Number(s.costPrice) || 0); const maint = Number(s.maintenanceFee) || 0;
                 totalPartsRev += rev; totalCapitalRec += cost; totalPartsProfit += (rev - cost); totalMaint += maint;
+                totalTransport += Number(s.transportFee) || 0;
             });
             let totalExp = 0; appData.expenses.forEach(ex => totalExp += Number(ex.amount || 0));
             let totalSupplierPaid = 0;
@@ -601,7 +676,7 @@
             let invValue = 0, invCount = 0;
             appData.parts.forEach(p => { const rem = Math.max(0, p.initialQty - p.soldQty); invCount += rem; invValue += (rem * p.costPrice); });
             const totalCapitalIn = (appData.capitalInjections || []).reduce((s, c) => s + Number(c.amount || 0), 0);
-            const netProfit = (totalPartsProfit + totalMaint) - totalExp; const totalIncome = totalPartsRev + totalMaint; const cashDrawer = totalIncome + totalCapitalIn - totalExp - totalSupplierPaid;
+            const netProfit = (totalPartsProfit + totalMaint) - totalExp; const totalIncome = totalPartsRev + totalMaint + totalTransport; const cashDrawer = totalIncome + totalCapitalIn - totalExp - totalSupplierPaid;
             document.getElementById('dash-cash-drawer').textContent = formatMoney(cashDrawer);
             document.getElementById('dash-net-profit-sub').textContent = formatMoney(netProfit);
             document.getElementById('dash-capital-recovered').textContent = formatMoney(totalCapitalRec);
@@ -648,6 +723,10 @@
             const parts = [...new Set(records.filter(r => r.partId || r.itemType === 'part' || r.partName).map(r => `${r.partName || 'قطعة غيار'}${Number(r.qty)>1 ? ` (عدد ${formatNumber(r.qty)})` : ''}`))];
             document.getElementById('prn-parts-list').textContent = parts.length ? parts.join('، ') : 'لا توجد قطع غيار';
             document.getElementById('prn-service-provided').textContent = first.serviceProvided || first.notes || 'فك وتركيب واختبار';
+            const transportFee = Number(first.transportFee) || 0;
+            const transportContainer = document.getElementById('prn-transport-container');
+            if (transportContainer && transportFee > 0) { transportContainer.classList.remove('hidden'); document.getElementById('prn-transport').textContent = formatMoney(transportFee); }
+            else if (transportContainer) { transportContainer.classList.add('hidden'); }
             document.getElementById('prn-grand-total').textContent = formatMoney(invoiceTotalForRecords(records));
             const modal = document.getElementById('print-invoice-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
         }
@@ -833,7 +912,7 @@
 
         function closeStockDetails(){const modal=document.getElementById('stock-details-modal');modal.classList.add('hidden');modal.classList.remove('flex');}
 
-        function setTodayDates() { const today = new Date().toISOString().split('T')[0]; ['sale-date', 'part-date', 'exp-date', 'pay-supplier-date', 'cap-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; }); }
+        function setTodayDates() { const today = new Date().toISOString().split('T')[0]; ['sale-date', 'part-date', 'exp-date', 'pay-supplier-date', 'cap-date', 'moto-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; }); }
 
         function applyCustomLogo() { const savedLogo = localStorage.getItem(CUSTOM_LOGO_KEY); if (savedLogo) { const headerImg = document.getElementById('header-logo-img'); const printImg = document.getElementById('print-logo-img'); if (headerImg) headerImg.src = savedLogo; if (printImg) printImg.src = savedLogo; } }
 
@@ -955,6 +1034,50 @@
 
         function closeSupplierDetails() { const modal = document.getElementById('supplier-detail-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
+        // ====== ✅ حساب الموتوسيكل ======
+        function renderMotoAccount() {
+            const tbody = document.getElementById('table-moto-body'); if (!tbody) return;
+            tbody.innerHTML = '';
+            const entries = [...(appData.motoAccount || [])].sort((a, b) => parseDateForSort(a.date) - parseDateForSort(b.date));
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400">لا توجد حركات مسجلة</td></tr>';
+                document.getElementById('moto-total-income').textContent = formatMoney(0);
+                document.getElementById('moto-total-expenses').textContent = formatMoney(0);
+                document.getElementById('moto-balance').textContent = formatMoney(0);
+                return;
+            }
+            let balance = 0, totalIncome = 0, totalExpenses = 0;
+            entries.forEach(m => {
+                const amount = Number(m.amount) || 0;
+                if (m.type === 'إيراد' || m.type === 'إيداع') { balance += amount; totalIncome += amount; }
+                else if (m.type === 'مصروف') { balance -= amount; totalExpenses += amount; }
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 border-b border-slate-100';
+                const typeColor = (m.type === 'مصروف') ? 'text-rose-600' : 'text-emerald-600';
+                const typeBadge = (m.type === 'مصروف') ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700';
+                tr.innerHTML = `
+                    <td data-label="التاريخ" class="py-2.5 px-3 text-xs font-mono text-slate-600 whitespace-nowrap" dir="ltr">${formatDisplayDate(m.date)}</td>
+                    <td data-label="البيان" class="py-2.5 px-3 font-bold text-xs text-slate-800">${escapeHtml(m.title)}${m.notes ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(m.notes)}</div>` : ''}</td>
+                    <td data-label="النوع" class="py-2.5 px-3 text-center"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${typeBadge}">${escapeHtml(m.type)}</span></td>
+                    <td data-label="المبلغ" class="py-2.5 px-3 font-mono text-xs font-extrabold ${typeColor}">${formatMoney(amount)}</td>
+                    <td data-label="الرصيد" class="py-2.5 px-3 font-mono text-xs font-bold text-blue-700">${formatMoney(balance)}</td>
+                    <td data-label="إجراء" class="py-2.5 px-3 text-center"><button onclick="deleteMotoEntry('${m.id}')" class="p-1.5 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('moto-total-income').textContent = formatMoney(totalIncome);
+            document.getElementById('moto-total-expenses').textContent = formatMoney(totalExpenses);
+            document.getElementById('moto-balance').textContent = formatMoney(balance);
+            lucide.createIcons();
+        }
+
+        function deleteMotoEntry(id) {
+            showConfirmModal('حذف حركة', 'هل أنت متأكد من حذف هذه الحركة؟', () => {
+                appData.motoAccount = (appData.motoAccount || []).filter(m => m.id !== id);
+                saveData(); renderMotoAccount(); showToast('تم الحذف', 'success');
+            });
+        }
+
         function deleteSale(id) { const selected = appData.sales.find(s => s.id === id); if (!selected) return; const invoiceId = selected.invoiceId; showConfirmModal('حذف الفاتورة', 'هل تريد حذف الفاتورة وإرجاع الكميات للمخزن؟', () => { const records = appData.sales.filter(s => s.invoiceId === invoiceId); records.forEach(sale => { if (Array.isArray(sale.stockAllocations) && sale.stockAllocations.length) { sale.stockAllocations.forEach(a => { const part = appData.parts.find(p => p.id === a.partId); if (part) part.soldQty = Math.max(0,(Number(part.soldQty)||0)-(Number(a.qty)||0)); }); } else if (sale.partId) { const part = appData.parts.find(p => p.id === sale.partId); if (part) part.soldQty = Math.max(0,(Number(part.soldQty)||0)-(Number(sale.qty)||0)); } }); appData.sales = appData.sales.filter(s => s.invoiceId !== invoiceId); saveData(); showToast('تم الحذف', 'success'); }); }
 
         function deletePart(id) { showConfirmModal('حذف قطعة', 'هل أنت متأكد؟', () => { appData.parts = appData.parts.filter(p => p.id !== id); saveData(); showToast('تم الحذف', 'success'); }); }
@@ -963,9 +1086,9 @@
 
         function exportBackup() { const dataStr = JSON.stringify(appData, null, 2); const blob = new Blob([dataStr], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `saljha-backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url); showToast('تم التنزيل', 'success'); }
 
-        function importBackup(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { const parsed = JSON.parse(e.target.result); if (parsed && Array.isArray(parsed.parts) && Array.isArray(parsed.sales)) { appData.parts = parsed.parts || []; appData.sales = parsed.sales || []; appData.expenses = parsed.expenses || []; appData.supplierPayments = parsed.supplierPayments || []; appData.services = parsed.services || []; appData.capitalInjections = parsed.capitalInjections || []; appData.customers = parsed.customers || []; saveData(); closeCloudModal(); showToast('تم الاستعادة', 'success'); } else { showToast('ملف غير صالح', 'error'); } } catch (err) { showToast('خطأ في القراءة', 'error'); } }; reader.readAsText(file); }
+        function importBackup(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { const parsed = JSON.parse(e.target.result); if (parsed && Array.isArray(parsed.parts) && Array.isArray(parsed.sales)) { appData.parts = parsed.parts || []; appData.sales = parsed.sales || []; appData.expenses = parsed.expenses || []; appData.supplierPayments = parsed.supplierPayments || []; appData.services = parsed.services || []; appData.capitalInjections = parsed.capitalInjections || []; appData.customers = parsed.customers || []; appData.motoAccount = parsed.motoAccount || []; saveData(); closeCloudModal(); showToast('تم الاستعادة', 'success'); } else { showToast('ملف غير صالح', 'error'); } } catch (err) { showToast('خطأ في القراءة', 'error'); } }; reader.readAsText(file); }
 
-        function openResetModal() { closeCloudModal(); showConfirmModal('مسح البيانات', 'تحذير: سيتم مسح كل شيء!', () => { appData = { parts: [], sales: [], expenses: [], supplierPayments: [], services: [], capitalInjections: [], customers: [] }; saveData(); showToast('تم المسح', 'success'); }); }
+        function openResetModal() { closeCloudModal(); showConfirmModal('مسح البيانات', 'تحذير: سيتم مسح كل شيء!', () => { appData = { parts: [], sales: [], expenses: [], supplierPayments: [], services: [], capitalInjections: [], customers: [], motoAccount: [] }; saveData(); showToast('تم المسح', 'success'); }); }
 
         function renderServicesAndReports() {
             const list = document.getElementById('services-list'); if (list) { list.innerHTML = ''; (appData.services || []).forEach(service => { const item = document.createElement('div'); item.className = 'flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border'; const name = document.createElement('span'); name.className = 'text-sm font-semibold'; name.textContent = service.name; const del = document.createElement('button'); del.className = 'text-rose-600 text-xs font-bold'; del.textContent = 'حذف'; del.onclick = () => { appData.services = appData.services.filter(x => x.id !== service.id); saveData(); }; item.append(name, del); list.appendChild(item); }); if (!(appData.services || []).length) list.innerHTML = '<p class="text-xs text-slate-400">لا توجد خدمات.</p>'; }
@@ -979,7 +1102,7 @@
             if (!low.length) lowBox.innerHTML = '<p class="text-sm text-emerald-700">لا توجد تنبيهات.</p>';
         }
 
-        function renderAll() { renderDashboard(); refreshSaleDropdowns(); renderSalesTable(); renderCustomersDirectory(); renderInventoryTable(); renderExpensesTable(); renderSuppliersTab(); renderServicesAndReports(); }
+        function renderAll() { renderDashboard(); refreshSaleDropdowns(); renderSalesTable(); renderCustomersDirectory(); renderInventoryTable(); renderExpensesTable(); renderSuppliersTab(); renderServicesAndReports(); renderMotoAccount(); }
 
         document.getElementById('form-customer').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -1003,7 +1126,10 @@
         document.getElementById('form-sale').addEventListener('submit', function(e) {
             e.preventDefault();
             const customer = document.getElementById('sale-customer').value.trim(); const phone = document.getElementById('sale-phone').value.trim(); const date = document.getElementById('sale-date').value;
-            const invoiceTotal = Number(document.getElementById('sale-maintenance').value) || 0; const serviceType = document.getElementById('sale-service-type').value.trim(); const serviceProvided = document.getElementById('sale-service-provided').value.trim();
+            const invoiceTotal = Number(document.getElementById('sale-maintenance').value) || 0;
+            const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
+            const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
+            const serviceType = document.getElementById('sale-service-type').value.trim(); const serviceProvided = document.getElementById('sale-service-provided').value.trim();
             const notes = document.getElementById('sale-notes').value.trim(); const location = document.getElementById('sale-location').value.trim(); const items = []; let stockError = false;
 
             if (customer && !(appData.customers || []).some(c => c.name === customer) && !appData.sales.some(s => s.customer === customer)) {
@@ -1017,8 +1143,24 @@
             document.querySelectorAll('.sale-item-row').forEach(row => { const type = row.dataset.type; const qty = Number(row.querySelector('.sale-row-qty')?.value) || 0; if (type === 'stock') { const key = row.querySelector('.sale-row-part')?.value; const group = getStockGroups().find(g => g.key === key); if (group && qty > 0) { if (qty > group.remaining) { showToast(`الكمية أكبر من المتاح`, 'error'); stockError = true; } else items.push({ group, qty }); } } else if (type === 'custom') { const name = row.querySelector('.sale-row-custom-name')?.value.trim(); const cost = Number(row.querySelector('.sale-row-cost-custom')?.value) || 0; if (name && qty > 0) items.push({ customName: name, qty, cost }); } });
             if (stockError) return; if (!invoiceTotal || invoiceTotal <= 0) { showToast('اكتب إجمالي الفاتورة', 'error'); return; } if (!items.length && !serviceType && !serviceProvided) { showToast('أضف قطعة أو خدمة', 'error'); return; }
             const invoiceId = 'INV-' + Math.floor(100000 + Math.random() * 900000);
-            if (!items.length) { appData.sales.push({ id: generateId(), invoiceId, partId: '', partName: '', qty: 0, salePrice: 0, costPrice: 0, customer, phone, date, notes, location, maintenanceFee: 0, invoiceTotal, serviceType, serviceProvided }); }
-            else { items.forEach((item, idx) => { let partId = '', partName = '', costPrice = 0, allocations = []; if (item.group) { partName = item.group.name; let remaining = item.qty; const lots = item.group.lots.slice().filter(p => (Number(p.initialQty)||0) > (Number(p.soldQty)||0)).sort((a,b)=>parseDateForSort(a.date)-parseDateForSort(b.date)); lots.forEach(lot => { if (remaining <= 0) return; const available = Math.max(0,(Number(lot.initialQty)||0)-(Number(lot.soldQty)||0)); const take = Math.min(remaining,available); if (take > 0) { lot.soldQty = (Number(lot.soldQty)||0)+take; allocations.push({partId:lot.id,qty:take}); costPrice += take*(Number(lot.costPrice)||0); if (!partId) partId=lot.id; remaining-=take; } }); costPrice = item.qty ? costPrice/item.qty : 0; } else { partName=item.customName; costPrice=item.cost; } appData.sales.push({ id: generateId(), invoiceId, partId, partName, qty: item.qty, salePrice: 0, costPrice, stockAllocations: allocations, customer, phone, date, notes, location, maintenanceFee: 0, invoiceTotal: idx===0 ? invoiceTotal : 0, serviceType, serviceProvided }); }); }
+            if (!items.length) { appData.sales.push({ id: generateId(), invoiceId, partId: '', partName: '', qty: 0, salePrice: 0, costPrice: 0, customer, phone, date, notes, location, maintenanceFee: 0, invoiceTotal, serviceType, serviceProvided, transportFee, transportPaid }); }
+            else { items.forEach((item, idx) => { let partId = '', partName = '', costPrice = 0, allocations = []; if (item.group) { partName = item.group.name; let remaining = item.qty; const lots = item.group.lots.slice().filter(p => (Number(p.initialQty)||0) > (Number(p.soldQty)||0)).sort((a,b)=>parseDateForSort(a.date)-parseDateForSort(b.date)); lots.forEach(lot => { if (remaining <= 0) return; const available = Math.max(0,(Number(lot.initialQty)||0)-(Number(lot.soldQty)||0)); const take = Math.min(remaining,available); if (take > 0) { lot.soldQty = (Number(lot.soldQty)||0)+take; allocations.push({partId:lot.id,qty:take}); costPrice += take*(Number(lot.costPrice)||0); if (!partId) partId=lot.id; remaining-=take; } }); costPrice = item.qty ? costPrice/item.qty : 0; } else { partName=item.customName; costPrice=item.cost; } appData.sales.push({ id: generateId(), invoiceId, partId, partName, qty: item.qty, salePrice: 0, costPrice, stockAllocations: allocations, customer, phone, date, notes, location, maintenanceFee: 0, invoiceTotal: idx===0 ? invoiceTotal : 0, serviceType, serviceProvided, transportFee: idx===0 ? transportFee : 0, transportPaid: idx===0 ? transportPaid : false }); }); }
+
+            // ✅ إضافة انتقالات لحساب الموتوسيكل
+            if (transportFee > 0) {
+                appData.motoAccount = appData.motoAccount || [];
+                appData.motoAccount.push({
+                    id: generateId(), date, title: `انتقالات فاتورة #${invoiceId}`,
+                    type: 'إيراد', amount: transportFee, notes: customer
+                });
+                if (transportPaid) {
+                    appData.motoAccount.push({
+                        id: generateId(), date, title: `صرف انتقالات فاتورة #${invoiceId}`,
+                        type: 'مصروف', amount: transportFee, notes: 'تم الصرف فعلاً'
+                    });
+                }
+            }
+
             saveData(); this.reset(); setTodayDates(); document.getElementById('sale-items-container').innerHTML = ''; addSaleItemRow('stock'); showToast('تم حفظ الفاتورة!', 'success'); printInvoice(invoiceId);
         });
 
@@ -1046,7 +1188,29 @@
 
         document.getElementById('form-supplier-payment').addEventListener('submit', function(e) { e.preventDefault(); const supplier = document.getElementById('pay-supplier-name').value; const amount = Number(document.getElementById('pay-supplier-amount').value) || 0; const date = document.getElementById('pay-supplier-date').value; const notes = document.getElementById('pay-supplier-notes').value.trim(); if (!supplier || amount <= 0) return; appData.supplierPayments.push({ id: generateId(), supplier, amount, date, notes }); saveData(); this.reset(); setTodayDates(); showToast('تم تسجيل الدفعة', 'success'); });
 
-        document.getElementById('sale-maintenance').addEventListener('input', updateSalePreview); document.getElementById('part-paid').addEventListener('input', updatePurchasePreview);
+        // ✅ فورم الموتوسيكل
+        document.getElementById('form-moto').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entry = {
+                id: generateId(),
+                date: document.getElementById('moto-date').value,
+                title: document.getElementById('moto-title').value.trim(),
+                type: document.getElementById('moto-type').value,
+                amount: Number(document.getElementById('moto-amount').value) || 0,
+                notes: document.getElementById('moto-notes').value.trim()
+            };
+            appData.motoAccount = appData.motoAccount || [];
+            appData.motoAccount.push(entry);
+            saveData();
+            document.getElementById('form-moto').reset();
+            setTodayDates();
+            showToast('تم حفظ الحركة', 'success');
+            renderMotoAccount();
+        });
+
+        document.getElementById('sale-maintenance').addEventListener('input', updateSalePreview);
+        document.getElementById('sale-transport-fee').addEventListener('input', updateSalePreview);
+        document.getElementById('part-paid').addEventListener('input', updatePurchasePreview);
         document.getElementById('search-sales').addEventListener('input', renderSalesTable); document.getElementById('search-customers-tab').addEventListener('input', renderCustomersDirectory); document.getElementById('search-inventory').addEventListener('input', renderInventoryTable);
         document.getElementById('report-month').addEventListener('change', renderServicesAndReports);
 
@@ -1054,7 +1218,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             setTodayDates(); applyCustomLogo();
-            try { const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spare_parts_pro_data_v4'); if (saved) { const parsed = JSON.parse(saved); appData.parts = parsed.parts || []; appData.sales = parsed.sales || []; appData.expenses = parsed.expenses || []; appData.supplierPayments = parsed.supplierPayments || []; appData.services = parsed.services || []; appData.capitalInjections = parsed.capitalInjections || []; appData.customers = parsed.customers || []; } } catch(e) {}
+            try { const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spare_parts_pro_data_v4'); if (saved) { const parsed = JSON.parse(saved); appData.parts = parsed.parts || []; appData.sales = parsed.sales || []; appData.expenses = parsed.expenses || []; appData.supplierPayments = parsed.supplierPayments || []; appData.services = parsed.services || []; appData.capitalInjections = parsed.capitalInjections || []; appData.customers = parsed.customers || []; appData.motoAccount = parsed.motoAccount || []; } } catch(e) {}
             addSaleItemRow('stock'); addPurchaseItemRow(); renderAll(); updateCloudStatusUI(); lucide.createIcons();
             if (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL) { const overlay = document.getElementById('cloud-startup-overlay'); overlay.classList.remove('hidden'); overlay.classList.add('flex'); syncFromCloud(false); }
         });
