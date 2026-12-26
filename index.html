@@ -316,6 +316,7 @@
                             <select id="moto-type" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50">
                                 <option value="إيداع">إيداع (تخصيص من الربح)</option>
                                 <option value="مصروف">مصروف (بنزين / زيت / صيانة / جراج)</option>
+								<option value="إيراد خارجي">إيراد خارجي (مشوار خارجي / دخل إضافي)</option>
                             </select>
                         </div>
                         <div><label class="block text-sm font-semibold text-slate-700 mb-1">البيان *</label><input type="text" id="moto-title" placeholder="مثال: بنزين" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></div>
@@ -676,7 +677,13 @@
             let invValue = 0, invCount = 0;
             appData.parts.forEach(p => { const rem = Math.max(0, p.initialQty - p.soldQty); invCount += rem; invValue += (rem * p.costPrice); });
             const totalCapitalIn = (appData.capitalInjections || []).reduce((s, c) => s + Number(c.amount || 0), 0);
-            const netProfit = (totalPartsProfit + totalMaint) - totalExp; const totalIncome = totalPartsRev + totalMaint + totalTransport; const cashDrawer = totalIncome + totalCapitalIn - totalExp - totalSupplierPaid;
+            // ✅ حساب تأثير الموتوسيكل على الخزينة
+const motoExternalIncome = (appData.motoAccount || []).filter(m => m.type === 'إيراد خارجي').reduce((s, m) => s + (Number(m.amount) || 0), 0);
+const motoExpenses = (appData.motoAccount || []).filter(m => m.type === 'مصروف').reduce((s, m) => s + (Number(m.amount) || 0), 0);
+
+const netProfit = (totalPartsProfit + totalMaint) - totalExp + motoExternalIncome - motoExpenses;
+const totalIncome = totalPartsRev + totalMaint;
+const cashDrawer = totalIncome + totalCapitalIn - totalExp - totalSupplierPaid + motoExternalIncome - motoExpenses;
             document.getElementById('dash-cash-drawer').textContent = formatMoney(cashDrawer);
             document.getElementById('dash-net-profit-sub').textContent = formatMoney(netProfit);
             document.getElementById('dash-capital-recovered').textContent = formatMoney(totalCapitalRec);
@@ -1049,7 +1056,7 @@
             let balance = 0, totalIncome = 0, totalExpenses = 0;
             entries.forEach(m => {
                 const amount = Number(m.amount) || 0;
-                if (m.type === 'إيراد' || m.type === 'إيداع') { balance += amount; totalIncome += amount; }
+                if (m.type === 'إيراد' || m.type === 'إيداع' || m.type === 'إيراد خارجي') { balance += amount; totalIncome += amount; }
                 else if (m.type === 'مصروف') { balance -= amount; totalExpenses += amount; }
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 border-b border-slate-100';
@@ -1127,6 +1134,8 @@
             e.preventDefault();
             const customer = document.getElementById('sale-customer').value.trim(); const phone = document.getElementById('sale-phone').value.trim(); const date = document.getElementById('sale-date').value;
             const invoiceTotal = Number(document.getElementById('sale-maintenance').value) || 0;
+			const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
+const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
             const transportFee = Number(document.getElementById('sale-transport-fee')?.value) || 0;
             const transportPaid = document.getElementById('sale-transport-paid')?.checked || false;
             const serviceType = document.getElementById('sale-service-type').value.trim(); const serviceProvided = document.getElementById('sale-service-provided').value.trim();
